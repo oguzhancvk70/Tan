@@ -115,7 +115,7 @@ struct GeneralTab: View {
                 Toggle("Anime görselleri de dahil", isOn: $prefs.includeAnime)
             }
             Section {
-                Text("Tan \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") · Kaynaklar: Wallhaven API, Bing")
+                Text("Tan \(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") · Kaynaklar: Wallhaven, Wikimedia Commons, NASA, Picsum, Bing")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

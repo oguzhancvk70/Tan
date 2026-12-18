@@ -188,9 +188,16 @@ import AppKit
         Task {
             island.show(IslandToast(icon: "arrow.triangle.2.circlepath", tint: .white, title: L("Aranıyor…")))
             do {
-                let r = try await Wallhaven.search(query: prefs.shuffleQuery, sort: .random, page: 1, anime: prefs.includeAnime)
-                guard let w = r.items.first else { report(L("Sonuç bulunamadı. Arama terimini değiştirin.")); return }
+                // son 1 yılın en iyilerinden rastgele, yakın zamanda kullanılmamış
+                let q = prefs.shuffleQuery, anime = prefs.includeAnime
+                let page = Int.random(in: 1...5)
+                var items = try await Wallhaven.search(query: q, sort: .toplist, page: page, anime: anime).items
+                if items.isEmpty, page > 1 { items = try await Wallhaven.search(query: q, sort: .toplist, page: 1, anime: anime).items }
+                let recent = UserDefaults.standard.stringArray(forKey: "shuffle.recent") ?? []
+                guard let w = items.filter({ !recent.contains($0.id) }).randomElement() ?? items.randomElement()
+                else { report(L("Sonuç bulunamadı. Arama terimini değiştirin.")); return }
                 try await setOnline(w, for: [mode])
+                UserDefaults.standard.set(Array(([w.id] + recent).prefix(50)), forKey: "shuffle.recent")
                 island.show(IslandToast(icon: "sparkles", tint: .mint, title: L("Yeni duvar kâğıdı")))
             } catch {
                 report(error.localizedDescription)
